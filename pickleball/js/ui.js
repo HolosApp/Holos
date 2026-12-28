@@ -14,7 +14,7 @@ export const stats = (rows) => el('div.st', null, rows.flatMap(([l, n, b]) => [e
 const bar = f => el('div.bar', null, el('i', { style: `width:${Math.round(f * 100)}%` })), sw = k => el('div.sw', null, k.kit.map(c => el('i', { style: 'background:' + c })));
 export function home(A) {
   const o = LADDER[A.next], champ = S.beaten >= LADDER.length;
-  show(el('div.scr.home', null, el('div.panel', null, el('h1', null, 'Holos ', el('small', null, 'Pickleball')),
+  show(el('div.scr.home', null, el('div.panel', null, el('h1', { 'aria-label': 'Holos Pickleball' }, el('i.word'), el('small', null, 'Pickleball')),
     el('div.me', null, el('div', null, el('b.big.r.num', null, S.rating.toFixed(2)), el('span', null, tier(S.rating) + ' rating')), el('div', null, el('b.big.r.num', null, '#' + rank()), el('span', null, champ ? 'Top of the ladder' : 'on the ladder')), el('div.lv', null, el('b', null, 'Level ' + S.level), bar(S.xp / xpFor(S.level)), el('span.num', null, `${S.xp}/${xpFor(S.level)}`))),
     el('div', { style: 'flex:1 1 0' }),
     btn('cta', [el('b', null, champ ? `Rematch ${o.name}` : `Play ${o.name}`), el('span', null, `#${LADDER.length - A.next}, rated ${o.rating.toFixed(1)}. ${VENUES[o.venue].name}, first to ${target(A.next)}`)], () => A.play(A.next)),
@@ -22,7 +22,7 @@ export function home(A) {
 }
 export function ladder(A, sel) {
   const list = el('div.list'); let v = null; const you = LADDER.length - S.beaten; const youRow = () => el('div.row.you', null, el('span.rk.num', null, String(you + 1)), el('div', null, el('b', null, S.name), el('small', null, tier(S.rating))), el('div.rt.num', null, S.rating.toFixed(2)));
-  const names = { park: 'Riverside Park', club: 'Dune Club', roof: 'Skyline Rooftop', arena: 'Center Court', final: 'The Championship' };
+  const names = { park: 'Holos Park', club: 'Dune Club', roof: 'Skyline Rooftop', arena: 'Center Court', final: 'The Championship' };
   if (S.beaten >= LADDER.length) list.append(youRow()); for (let i = LADDER.length - 1; i >= 0; i--) { const o = LADDER[i], done = i < S.beaten, lock = i > S.beaten; if (o.venue !== v) { v = o.venue; list.append(el('div.vn', null, names[v])); } const pos = LADDER.length - i + (done ? 1 : 0);
     list.append(el('button.row' + (i === sel ? '.on' : '') + (lock ? '.lock' : ''), { type: 'button', onclick: () => { sfx.ui(); A.ladder(i); } }, el('span.rk.num', null, String(pos)), el('div', null, el('b', null, o.name), el('small', null, o.title)), el('div.rt.num', null, o.rating.toFixed(1), el('small', null, done ? 'Beaten' : lock ? '' : 'Next')))); if (i === S.beaten && S.beaten < LADDER.length) list.append(youRow()); }
   const o = LADDER[sel], lock = sel > S.beaten, pd = paddle(o.paddle);
@@ -43,7 +43,7 @@ function you(A, re) {
   const n = el('input.name', { id: 'pname', value: S.name === 'You' ? '' : S.name, placeholder: 'Your name', maxLength: 14, autocomplete: 'off', 'aria-label': 'Your name', oninput: () => { S.name = n.value.trim() || 'You'; save(); } });
   return [n, el('div.av', null, AVATARS.map(a => btn(a.id === S.avatar ? 'on' : '', a.name, () => { S.avatar = a.id; save(); A.dress(); re(); }))), el('div', null, el('b', null, 'Hair'), el('div.hr', { style: 'margin-top:8px' }, HAIRS.map(h => el('button' + (h === S.hair ? '.on' : ''), { type: 'button', 'aria-label': h, style: 'background:' + HC[h], onclick: () => { sfx.ui(); S.hair = h; save(); A.dress(); re(); } }))))];
 }
-export function first(A) { show(el('div.scr.solo', null, el('div.panel', null, el('h1', { style: 'font-size:clamp(40px,5.4vw,76px)' }, 'Who\u2019s playing?'), el('div.how', { style: 'flex:0 1 auto' }, ...you(A, () => first(A))), el('div', { style: 'flex:1 1 0' }), btn('cta', [el('b', null, 'Step on court'), el('span', null, `First up: Gary, #${LADDER.length}, Riverside Park`)], () => { S.seen = true; save(); A.play(0); })))); }
+export function first(A) { show(el('div.scr.solo', null, el('div.panel', null, el('h1', { style: 'font-size:clamp(40px,5.4vw,76px)' }, 'Who\u2019s playing?'), el('div.how', { style: 'flex:0 1 auto' }, ...you(A, () => first(A))), el('div', { style: 'flex:1 1 0' }), btn('cta', [el('b', null, 'Step on court'), el('span', null, `First up: Gary, #${LADDER.length}, Holos Park`)], () => { S.seen = true; save(); A.play(0); })))); }
 const rules = () => [
   ['Hold, then let go in the green', 'Hold a shot to fill the power meter and release inside the green band. You swing by yourself when the ball arrives. A quick tap plays a safe, ordinary version.'], ['Aim while you hold', 'Your movement controls steer the yellow ring on their side. Your feet handle themselves.'],
   ['Dink', 'A soft ball into their kitchen. Best when you\u2019re both up at the net and the ball is low.'], ['Drop', 'The famous third shot. From the back, float one into their kitchen so you can walk up behind it. Pull all the way back to lob instead.'], ['Drive', 'Hard and flat. Great on a high ball, where it becomes a smash. On a low ball it sails long or finds the tape.'],

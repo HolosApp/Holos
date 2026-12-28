@@ -12,3 +12,5 @@ Run it: serve this folder with any static server (`python3 -m http.server`) and 
 Add `?demo=4` to watch two computer players at rung 4, `?q=0..2` to force a graphics level.
 
 Characters, hair and clothing are built from MakeHuman community assets (CC0). Rendering uses three.js (MIT, licence in `vendor/three`). Paddle hits and bounces are cut from ["PickleBall.m4a" by fkunze](https://freesound.org/people/fkunze/sounds/547092/) (CC0, Freesound); other sounds are synthesised in `js/audio.js`.
+
+The HOLOS logo in `assets/brand/` belongs to the Holos app.
