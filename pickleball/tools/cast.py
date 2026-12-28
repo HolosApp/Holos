@@ -21,6 +21,7 @@ CAST = [
  dict(id='tessa', sex='female', race={C: .7, B_: .3}, muscle=.66, weight=.4, height=0.68, skin='fc2', hair='ponytail01', eyes='brown', hat='visor', shades=1, bottom='skirt', top='tank'),
  dict(id='trevor', sex='male', race={C: 1}, muscle=.55, weight=.34, height=.72, skin='mc2', hair='short01', eyes='brown', hat='band', face={'head/head-rectangular': .5, 'nose/nose-scale-vert-incr': .3}),
  dict(id='mei', sex='female', race={A: 1}, muscle=.55, weight=.36, height=0.6, skin='fa1', hair='ponytail01', eyes='brown', bottom='skirt', face={'head/head-oval': .5}),
+ dict(id='cami', sex='female', race={C: .85, A: .15}, muscle=.64, weight=.42, height=0.64, skin='fc2', hair='long01', eyes='green', bottom='skirt', hat='band', face={'head/head-oval': .35}),
  dict(id='tyler', sex='male', race={C: .8, B_: .2}, muscle=.92, weight=.5, height=.68, skin='mc1', hair='short01', eyes='brownlight', hat='cap', face={'head/head-square': .9, 'chin/chin-width-incr': .7}),
  dict(id='andre', sex='male', race={B_: 1}, age=.35, muscle=.7, weight=.5, height=.66, skin='mb2', hair='afro01', eyes='brown', hat='band'),
  dict(id='priya', sex='female', race={C: .4, A: .4, B_: .2}, muscle=.6, weight=.42, height=0.66, skin='fb2', hair='braid01' if False else 'long01', eyes='brown', bottom='short', face={'nose/nose-hump-incr': .25}),

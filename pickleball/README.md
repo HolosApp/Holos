@@ -1,6 +1,6 @@
-# Third Shot
+# Holos Pickleball
 
-A 3D ranked pickleball game that runs in the browser. Climb a fifteen-rung ladder with three shots (dink, drop, drive) and one power meter.
+A 3D ranked pickleball game that runs in the browser. Climb a sixteen-rung ladder with three shots (dink, drop, drive) and one power meter.
 
 Run it: serve this folder with any static server (`python3 -m http.server`) and open `index.html`. There is no build step.
 

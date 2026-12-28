@@ -1,9 +1,9 @@
 import { LADDER, KITS, xpFor, target } from './data.js';
 import { PADDLES } from './paddles.js';
-const KEY = 'third-shot-1', fresh = () => ({ v: 1, name: 'You', avatar: 'p1', hair: 'brown', paddle: 'starter', kit: 'rec', rating: 2.5, beaten: 0, xp: 0, level: 1, total: 0, wins: 0, losses: 0, perfect: 0, fast: 0, best: 0, seen: false, sound: true, assist: true, coach: true, at: 0 });
+const KEY = 'third-shot-1', fresh = () => ({ v: 1, name: 'You', avatar: 'p1', hair: 'brown', paddle: 'starter', kit: 'rec', rating: 2.5, beaten: 0, xp: 0, level: 1, total: 0, wins: 0, losses: 0, perfect: 0, fast: 0, best: 0, seen: false, cast: LADDER.length, sound: true, assist: true, coach: true, at: 0 });
 export const S = fresh(); let ref = null, busy = false, dirty = false;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-const take = o => { if (!o || o.v !== 1) return; for (const k in S) if (typeof o[k] === typeof S[k]) S[k] = o[k]; S.beaten = Math.max(0, Math.min(LADDER.length, S.beaten | 0)); };
+const take = o => { if (!o || o.v !== 1) return; for (const k in S) if (typeof o[k] === typeof S[k]) S[k] = o[k]; if (!(o.cast >= 16) && S.beaten > 3) S.beaten++; /* Cami joined at rung 4: keep everyone's place above her */ S.cast = LADDER.length; S.beaten = Math.max(0, Math.min(LADDER.length, S.beaten | 0)); };
 export function loadLocal() { take(read()); }
 export async function loadCloud(changed) { // progress follows you between devices when the page is signed in
   try { const c = window.claude; if (!c?.use) return; const [db, user] = await Promise.all([c.use('db'), c.use('user')]); const id = await user?.id?.(); if (!db || !id) return; const r = db.doc(`data/users/${id}/save`), s = await r.get(); if (s.metadata?.fromCache && !s.exists) return; ref = r; const d = s.exists ? s.data() : null; if (d && (d.total > S.total || (d.total === S.total && d.at > S.at))) { take(d); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } changed(); } else if (S.seen) push(); } catch { }

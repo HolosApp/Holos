@@ -14,7 +14,7 @@ export const stats = (rows) => el('div.st', null, rows.flatMap(([l, n, b]) => [e
 const bar = f => el('div.bar', null, el('i', { style: `width:${Math.round(f * 100)}%` })), sw = k => el('div.sw', null, k.kit.map(c => el('i', { style: 'background:' + c })));
 export function home(A) {
   const o = LADDER[A.next], champ = S.beaten >= LADDER.length;
-  show(el('div.scr.home', null, el('div.panel', null, el('h1', null, 'Third', el('br'), ' Shot'),
+  show(el('div.scr.home', null, el('div.panel', null, el('h1', null, 'Holos ', el('small', null, 'Pickleball')),
     el('div.me', null, el('div', null, el('b.big.r.num', null, S.rating.toFixed(2)), el('span', null, tier(S.rating) + ' rating')), el('div', null, el('b.big.r.num', null, '#' + rank()), el('span', null, champ ? 'Top of the ladder' : 'on the ladder')), el('div.lv', null, el('b', null, 'Level ' + S.level), bar(S.xp / xpFor(S.level)), el('span.num', null, `${S.xp}/${xpFor(S.level)}`))),
     el('div', { style: 'flex:1 1 0' }),
     btn('cta', [el('b', null, champ ? `Rematch ${o.name}` : `Play ${o.name}`), el('span', null, `#${LADDER.length - A.next}, rated ${o.rating.toFixed(1)}. ${VENUES[o.venue].name}, first to ${target(A.next)}`)], () => A.play(A.next)),
@@ -43,7 +43,7 @@ function you(A, re) {
   const n = el('input.name', { id: 'pname', value: S.name === 'You' ? '' : S.name, placeholder: 'Your name', maxLength: 14, autocomplete: 'off', 'aria-label': 'Your name', oninput: () => { S.name = n.value.trim() || 'You'; save(); } });
   return [n, el('div.av', null, AVATARS.map(a => btn(a.id === S.avatar ? 'on' : '', a.name, () => { S.avatar = a.id; save(); A.dress(); re(); }))), el('div', null, el('b', null, 'Hair'), el('div.hr', { style: 'margin-top:8px' }, HAIRS.map(h => el('button' + (h === S.hair ? '.on' : ''), { type: 'button', 'aria-label': h, style: 'background:' + HC[h], onclick: () => { sfx.ui(); S.hair = h; save(); A.dress(); re(); } }))))];
 }
-export function first(A) { show(el('div.scr.solo', null, el('div.panel', null, el('h1', { style: 'font-size:clamp(40px,5.4vw,76px)' }, 'Who\u2019s playing?'), el('div.how', { style: 'flex:0 1 auto' }, ...you(A, () => first(A))), el('div', { style: 'flex:1 1 0' }), btn('cta', [el('b', null, 'Step on court'), el('span', null, 'First up: Gary, #15, Riverside Park')], () => { S.seen = true; save(); A.play(0); })))); }
+export function first(A) { show(el('div.scr.solo', null, el('div.panel', null, el('h1', { style: 'font-size:clamp(40px,5.4vw,76px)' }, 'Who\u2019s playing?'), el('div.how', { style: 'flex:0 1 auto' }, ...you(A, () => first(A))), el('div', { style: 'flex:1 1 0' }), btn('cta', [el('b', null, 'Step on court'), el('span', null, `First up: Gary, #${LADDER.length}, Riverside Park`)], () => { S.seen = true; save(); A.play(0); })))); }
 const rules = () => [
   ['Hold, then let go in the green', 'Hold a shot to fill the power meter and release inside the green band. You swing by yourself when the ball arrives. A quick tap plays a safe, ordinary version.'], ['Aim while you hold', 'Your movement controls steer the yellow ring on their side. Your feet handle themselves.'],
   ['Dink', 'A soft ball into their kitchen. Best when you\u2019re both up at the net and the ball is low.'], ['Drop', 'The famous third shot. From the back, float one into their kitchen so you can walk up behind it. Pull all the way back to lob instead.'], ['Drive', 'Hard and flat. Great on a high ball, where it becomes a smash. On a low ball it sails long or finds the tape.'],
@@ -70,7 +70,7 @@ export class Hud {
   light(tip, on) { for (const t in this.b) { const c = this.b[t].classList; c.toggle('tip', t === tip && t !== on); c.toggle('on', t === on); } }
 }
 export function results(A, r, sc, st, i) {
-  const o = r.o, up = r.r1 - r.r0, next = LADDER[S.beaten]; const title = r.win ? (r.first && i === 14 ? 'Top of the ladder' : r.first ? 'Up you go' : 'Still got it') : 'Not today';
+  const o = r.o, up = r.r1 - r.r0, next = LADDER[S.beaten]; const title = r.win ? (r.first && i === LADDER.length - 1 ? 'Top of the ladder' : r.first ? 'Up you go' : 'Still got it') : 'Not today';
   show(el('div.res', null, el('div.in', null, r.news.length ? el('div.new', null, r.news.map(n => el('div', null, n.k === 'paddle' ? paddleIcon(n.p, 124) : sw(n.p), el('span', null, n.p.name, el('small', null, n.k === 'paddle' ? 'New paddle' : 'New outfit'))))) : null,
     el('div', null, el('h1', null, title), el('div.sc', null, `${r.win ? 'Beat' : 'Lost to'} ${o.name} ${sc[0]}\u2013${sc[1]}` + (r.k1 < r.k0 ? `. You're #${r.k1} now.` : '.'))),
     el('div', null, el('div.rr.num', null, r.r1.toFixed(2), el('small', null, (up >= 0 ? '+' : '\u2212') + Math.abs(up).toFixed(2))), el('div.me', { style: 'margin:8px 0' }, el('div.lv', null, el('b', null, 'Level ' + S.level), bar(S.xp / xpFor(S.level)), el('span.num', null, `+${r.gain} XP`))), el('dl', null, ...[['Perfect shots', `${st.perfect} of ${st.shots}`], ['Winners', st.winners], ['Longest rally', st.best], ['Fastest ball', Math.round(st.fast) + ' mph']].flatMap(([a, b]) => [el('dt', null, a), el('dd.num', null, String(b))]))),
