@@ -3,7 +3,7 @@ import { HW, HL, NVZ, netHeight } from './court.js';
 import { fly, at, solve, inCourt, inBox, R, DT } from './physics.js';
 import { Animator, LEAD, OUT } from './anim.js';
 import { paddle } from './paddles.js';
-const LINE = .012; // drives are hit flat: they hold their pace and travel on a line
+const DRIVE_PACE = .9, LINE = .012; // drives are hit flat: they hold their pace and travel on a line
 export const SWEET = .74, FILL = .82; // where the green zone sits on the meter, and seconds to fill it
 /** half-width of the perfect zone, per paddle and shot */
 export const sweetW = (p, type) => (.045 + p.sweet * .0085) * (type === 'drive' ? .85 + p.power * .02 : .8 + p.control * .035);
@@ -55,7 +55,7 @@ export class Match {
     if (s.volley && Math.abs(p.pos.z) < NVZ + .02) this.fault(p, 'kitchen');
   }
   launch(p, c, V, spin, info) {
-    const b = this.ball; b.path = fly(c, V, spin, info.drag); b.t0 = this.t; b.spin = spin; b.ei = 0; b.live = true; b.by = p; b.bounced = 0; b.hot = info.shot === 'smash' || (info.shot === 'drive' && info.perfect); this.hits++; const mph = V.length() * 2.237; info.mph = mph; info.hits = this.hits; this.last = info; if (p === this.me) this.stats.fast = Math.max(this.stats.fast, mph); this.state = 'rally'; if (info.shot === 'serve') this.toss = null;
+    const b = this.ball; const pace = info.shot === 'drive' ? DRIVE_PACE : 1; b.path = fly(c, V, spin, info.drag, pace); b.t0 = this.t; b.spin = spin; b.ei = 0; b.live = true; b.by = p; b.bounced = 0; b.hot = info.shot === 'smash' || (info.shot === 'drive' && info.perfect); this.hits++; const mph = V.length() * 2.237 * pace; info.mph = mph; info.hits = this.hits; this.last = info; if (p === this.me) this.stats.fast = Math.max(this.stats.fast, mph); this.state = 'rally'; if (info.shot === 'serve') this.toss = null;
     const fb = b.path.ev.find(e => e.k === 'bounce'), rcv = this.other(p); b.land = fb; b.net = b.path.ev.find(e => e.k === 'net'); b.out = b.net ? true : fb ? !(this.hits === 1 ? inBox(fb.x, fb.z, rcv.side, this.sx) : inCourt(fb.x, fb.z, rcv.side)) : true; for (const q of this.P) q.plan = null; rcv.react = this.t + (rcv.ai ? this.ai.react * rand(.7, 1.25) : .13); rcv.leave = rcv.ai && b.out && !b.net && fb && this.miss(fb) > this.ai.judge * rand(.5, 1.6); rcv.think = 0; rcv.a.hop = 1; if (rcv.ai) rcv.dec = null; info.y = c.y; info.d = Math.abs(c.z); info.st = +(p.swing?.stretch || 0).toFixed(2); this.cb.hit?.(this, p, c, info); if (info.shot === 'smash' || (info.perfect && info.shot === 'drive')) this.slow = .12;
   }
   miss(f) { return Math.max(Math.abs(f.x) - HW, Math.abs(f.z) - HL, 0); }

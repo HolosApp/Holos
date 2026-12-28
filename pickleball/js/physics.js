@@ -4,10 +4,10 @@ const STEP = 1 / 120;
 /** integrates one step in place. s = [x,y,z,vx,vy,vz,spin,drag]; spin +1 = heavy topspin, -1 = heavy backspin */
 function step(s, h) { const vh = Math.hypot(s[3], s[5]), v = Math.hypot(vh, s[4]), k = s[7] * v; s[3] -= k * s[3] * h; s[5] -= k * s[5] * h; s[4] += (-G - k * s[4] - KM * s[6] * vh) * h; s[0] += s[3] * h; s[1] += s[4] * h; s[2] += s[5] * h; }
 /** full deterministic flight: samples every 1/120 s plus net and bounce events */
-export function fly(p, v, spin, drag = KD) {
+export function fly(p, v, spin, drag = KD, pace = 1) { // pace: how fast it travels along the same path
   const s = [p.x, p.y, p.z, v.x, v.y, v.z, spin, drag], P = [[...s]], ev = []; let b = 0, hitNet = false;
   for (let i = 1; i < 660; i++) {
-    const z0 = s[2], x0 = s[0], y0 = s[1]; step(s, STEP); const t = i * STEP;
+    const z0 = s[2], x0 = s[0], y0 = s[1]; step(s, STEP * pace); const t = i * STEP;
     if (!hitNet && z0 * s[2] < 0 && Math.abs(s[0]) < HW + .15) { const f = z0 / (z0 - s[2]), x = x0 + (s[0] - x0) * f, y = y0 + (s[1] - y0) * f, n = netHeight(x); if (y < n + R * .7) { hitNet = true; if (y > n - .045 && b === 0) { ev.push({ t, k: 'cord', x, y }); s[5] *= .42; s[3] *= .7; s[4] = Math.max(.5, Math.abs(s[4]) * .35); s[1] = n + R; s[6] = 0; } else { ev.push({ t, k: 'net', x, y }); s[2] = z0; s[5] *= -.10; s[3] *= .25; s[4] *= .15; s[6] = 0; } } }
     if (s[1] < R && s[4] < 0) { b++; s[7] = KD; const im = -s[4]; ev.push({ t, k: 'bounce', n: b, x: s[0], z: s[2], v: im }); s[1] = R; s[4] = im * REST * (1 - .04 * Math.min(im, 5) / 5); const f = .80 + .13 * s[6]; s[3] *= f; s[5] *= f; s[6] *= .35; if (b >= 3) { P.push([...s]); break; } }
     P.push([...s]);
