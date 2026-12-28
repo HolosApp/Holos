@@ -1,6 +1,6 @@
 import { THREE, v, clamp, lerp, damp, inv, pick } from './util.js';
 import { View } from './render.js';
-import { buildVenue, VENUES, HW, HL, NVZ } from './court.js';
+import { buildVenue, loadBrand, VENUES, HW, HL, NVZ } from './court.js';
 import { Human, loadChar, texReady } from './human.js';
 import { Animator } from './anim.js';
 import { Match, SWEET, sweetW } from './match.js';
@@ -109,7 +109,7 @@ function step(dt) {
 function loop(n) { requestAnimationFrame(loop); if (document.hidden) return; const real = (n - last) / 1000; last = n; if (mode === 'boot' || mode === 'vs') return; if (view.drawn && real < .5) view.watch(real); step(clamp(real, 0, .05)); view.render(T); view.drawn = 1; }
 // ------------------------------------------------------------------ boot
 async function begin(d) {
-  loadLocal(); mute(!S.sound); fx = new Fx(scene); boot(.12); const L = LADDER[nextOpp()]; let n = 0; const s = t => boot(.12 + .6 * ++n / 2, t); await Promise.all([loadChar(S.avatar).then(() => s('Lacing up')), loadChar(L.id).then(() => s(`${L.name} is stretching`)), document.fonts?.load('900 40px Archivo').catch(() => { })]); await frame(); setVenue(L.venue); boot(.86, 'Letting the crowd in'); await frame(); await dress(); mode = 'menu'; setStage('me', 'hero'); await texReady(); camera(0); view.render(0); boot(1); await frame(); $('boot').className = 'off'; setTimeout(() => $('boot').remove(), 600);
+  loadLocal(); mute(!S.sound); fx = new Fx(scene); boot(.12); const L = LADDER[nextOpp()]; let n = 0; const s = t => boot(.12 + .6 * ++n / 2, t); await Promise.all([loadChar(S.avatar).then(() => s('Lacing up')), loadChar(L.id).then(() => s(`${L.name} is stretching`)), document.fonts?.load('900 40px Archivo').catch(() => { }), loadBrand()]); await frame(); setVenue(L.venue); boot(.86, 'Letting the crowd in'); await frame(); await dress(); mode = 'menu'; setStage('me', 'hero'); await texReady(); camera(0); view.render(0); boot(1); await frame(); $('boot').className = 'off'; setTimeout(() => $('boot').remove(), 600);
   last = performance.now(); requestAnimationFrame(loop); if (q.has('demo')) return A.play(+q.get('demo') || 0); if (d?.m && LADDER[d.m.i]) return A.play(d.m.i, d.m); S.seen ? UI.home(A) : UI.first(A); setOpp(nextOpp()).then(vis); loadCloud(() => { if (mode === 'menu' && !busy && S.seen) A.home(); });
 }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ m: mode === 'match' && match ? { i: idx, s: match.score, v: match.server } : null }));
