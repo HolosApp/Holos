@@ -8,7 +8,7 @@ import { Fx } from './fx.js';
 import { LADDER, kit, target } from './data.js';
 import { paddle } from './paddles.js';
 import { S, loadLocal, loadCloud, save, nextOpp, finish } from './save.js';
-import { initAudio, sfx, murmur, mute, audio } from './audio.js';
+import { initAudio, sfx, murmur, mute, audio, room } from './audio.js';
 import * as UI from './ui.js';
 const $ = i => document.getElementById(i), sleep = t => new Promise(r => setTimeout(r, t)), frame = () => new Promise(r => requestAnimationFrame(r)), q = new URLSearchParams(location.search);
 const view = new View($('app')), scene = view.scene, cam = view.cam; let venue = null, me = null, op = null, opId = -1, fx, match = null, hud = null, mode = 'boot', stage = null, paused = false, T = 0, idx = 0, busy = false, snap = null;
@@ -49,13 +49,13 @@ const A = {
 // ------------------------------------------------------------------ match
 let crowdV = .1, energy = 0, shake = 0, cine = null, taught = {};
 function start(i, resume) {
-  const o = LADDER[i], big = VENUES[o.venue].night ? 1 : 0; crowdV = o.venue === 'park' ? .06 : big ? .2 : .11; murmur(crowdV); cine = null; energy = 0; taught = {}; fx.clearTrail();
+  const o = LADDER[i], big = VENUES[o.venue].night ? 1 : 0; crowdV = o.venue === 'park' ? .06 : big ? .2 : .11; murmur(crowdV); room(o.venue === 'arena' || o.venue === 'final' ? 1 : o.venue === 'roof' ? .35 : o.venue === 'club' ? .2 : .05); cine = null; energy = 0; taught = {}; fx.clearTrail();
   const pan = p => clamp(p.x / 5, -.8, .8);
   match = new Match({ h: me, mix: { drive: .5, dink: .6, drop: .6, lob: .1, rush: .8 }, power: 5, touch: 5, speed: 6, spin: 5, paddle: S.paddle }, { h: op, ...o }, { to: target(i), assist: S.assist, demo: q.has('demo') }, {
     score: m => { hud?.score(m); cine = null; }, serve: (m, p) => { if (p === m.me) sfx.ui(); },
     charge: (on, type) => { if (on && hud) hud.zone(match.me.pd, match.state === 'serve' ? 'serve' : type); },
     hit(m, p, c, f) {
-      const far = p === m.op, k = clamp(f.mph / 55); sfx.hit(k, pan(c), far); fx.clearTrail(); fx.puff(c, '#fff', .08, .32 + k * .4, .16, .8); if (f.perfect && !far) { sfx.perfect(); fx.puff(c, '#e6ff3f', .12, 1.0, .3, .9); hud?.tick(`Perfect ${f.shot}` + (f.shot === 'drive' || f.shot === 'smash' || f.shot === 'serve' ? `, ${Math.round(f.mph)} mph` : '')); }
+      const far = p === m.op, k = clamp(f.mph / 55); sfx.hit(k, pan(c), far, f.shot, p.pd.id); fx.clearTrail(); fx.puff(c, '#fff', .08, .32 + k * .4, .16, .8); if (f.perfect && !far) { sfx.perfect(); fx.puff(c, '#e6ff3f', .12, 1.0, .3, .9); hud?.tick(`Perfect ${f.shot}` + (f.shot === 'drive' || f.shot === 'smash' || f.shot === 'serve' ? `, ${Math.round(f.mph)} mph` : '')); }
       else if (!far && hud) { if (f.off > .06) hud.tick('Too much'); else if (f.off < -.12) hud.tick('Too soft'); else if (f.shot === 'smash') hud.tick(`Smash, ${Math.round(f.mph)} mph`); } if (f.shot === 'smash' || (f.shot === 'drive' && f.perfect)) shake = .5 * k; if (f.hits === 8 || f.hits === 14 || f.hits === 20) { energy = Math.min(1, energy + .4); sfx.claps(10, .8, .07); }
     },
     event(m, e) { const b = m.ball; if (e.k === 'bounce') { if (e.n < 3) { sfx.bounce(e.v, pan(b.p), b.p.z < 0); const g = v(e.x, .03, e.z); fx.puff(g, '#fff', .08, .4, .28, .35); fx.wave(g, '#fff', .26, .3); } } else { venue.net.userData.hit?.(e.x, e.k === 'cord' ? .5 : 1, Math.sign(b.v?.[5] || 1)); sfx.net(); if (e.k === 'cord') hud?.tick('Off the tape'); } },
@@ -100,7 +100,7 @@ let last = performance.now(); const land = { x: 0, z: 0, left: 0, out: false };
 function tips(m) { const w = S.wins + S.losses; if (w > 1) return null; const p = m.me, g = A.touch; if (m.state === 'serve' && m.P[m.server] === p) return p.arm ? 'Let go in the green' : g ? 'Hold any shot to serve' : 'Hold J, K or L to serve'; if (m.state === 'serve') return 'Their serve. Let it bounce first'; if (m.state !== 'rally' || m.over) return null; const s = m.suggest(); if (p.arm?.held) return p.arm.t0 === null ? 'Ready. Wait for it' : g ? 'Release in the green. Drag to aim' : 'Release in the green. Steer to aim'; if (p.arm || p.swing || !s || m.hits > 6) return null; return { drive: 'High or deep ball: hold Drive', dink: 'Low at the net: hold Dink', drop: 'They\u2019re at the net: hold Drop' }[s]; }
 function step(dt) {
   T += dt; if (mode === 'match' && !paused) {
-    input(); const m = match, sdt = m.update(dt); if (m !== match) return; const p = m.me, b = m.ball, armed = p.arm && !m.over; const tgt = !m.over && m.target(aimV) ? aimV : null; let L = null; if (b.live && b.land && b.by === m.op && !b.bounced && !m.over && !b.net) { land.x = b.land.x; land.z = b.land.z; land.left = b.land.t - (m.t - b.t0); land.out = b.out; L = land; }
+    input(); const m = match; for (const p of m.P) { const s = p.swing; if (s && !s.wh && !s.done && (s.type === 'drive' || s.type === 'smash') && s.t - m.t < .13) { s.wh = 1; sfx.whoosh(1, clamp(p.pos.x / 5, -.8, .8), p === m.op); } } const sdt = m.update(dt); if (m !== match) return; const p = m.me, b = m.ball, armed = p.arm && !m.over; const tgt = !m.over && m.target(aimV) ? aimV : null; let L = null; if (b.live && b.land && b.by === m.op && !b.bounced && !m.over && !b.net) { land.x = b.land.x; land.z = b.land.z; land.left = b.land.t - (m.t - b.t0); land.out = b.out; L = land; }
     fx.update(sdt, cam, b, m.state !== 'over' && (m.state !== 'walk' || m.wait < .4), L, tgt, armed ? m.power(p.arm) : .74);
     if (hud) { const type = p.arm ? (m.state === 'serve' ? 'serve' : p.arm.type) : null; hud.light(S.coach && !m.over ? m.suggest() : null, p.arm?.type); hud.tip(tips(m)); if (armed) { const pw = m.power(p.arm); const tc = A.touch; _p.set(p.pos.x + (tc ? -1.05 : .72), 1.75, p.pos.z).project(cam); hud.meter(true, clamp((_p.x + 1) / 2 * innerWidth, 20, innerWidth - 60), clamp((1 - _p.y) / 2 * innerHeight, 90, innerHeight - (tc && innerHeight > 520 ? 330 : 160)), pw, Math.abs(pw - SWEET) <= sweetW(p.pd, type)); } else hud.meter(false); }
   } else if (stage) stage.a.update(dt); if (mode === 'match' && paused && match) fx.update(0, cam, match.ball, true, null, null, 0);
@@ -115,4 +115,4 @@ async function begin(d) {
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ m: mode === 'match' && match ? { i: idx, s: match.score, v: match.server } : null }));
 const fail = e => { console.error(e); $('boottxt').textContent = 'Couldn\u2019t load the court. Reload to try again.'; };
 if (hot?.ready) hot.ready(d => begin(d).catch(fail)); else begin(hot?.data).catch(fail);
-window.__g = { A, S, get m() { return match; }, get mode() { return mode; }, view, step };
+window.__g = { A, S, get m() { return match; }, get mode() { return mode; }, view, step, sfx, audio };
