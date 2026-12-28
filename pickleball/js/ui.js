@@ -1,0 +1,78 @@
+import { S, save, rank, owned } from './save.js';
+import { LADDER, AVATARS, HAIRS, KITS, kit, tier, xpFor, target } from './data.js';
+import { PADDLES, paddle, paddleIcon } from './paddles.js';
+import { VENUES } from './court.js';
+import { SWEET, sweetW } from './match.js';
+import { sfx, mute } from './audio.js';
+const root = document.getElementById('ui'), HC = { brown: '#6b4a30', black: '#17151a', blond: '#d8b26a', auburn: '#8c3b20', dark: '#33261f', grey: '#a9a9a6' };
+/** el('div.cls', {props}, ...children); strings become text nodes */
+export function el(t, p, ...k) { const [n, ...c] = t.split('.'), e = document.createElement(n || 'div'); if (c.length) e.className = c.join(' '); if (p) for (const a in p) a.startsWith('on') ? e.addEventListener(a.slice(2), p[a]) : a in e && a !== 'style' ? e[a] = p[a] : e.setAttribute(a, p[a]); e.append(...k.flat().filter(x => x != null && x !== false)); return e; }
+export const clear = () => root.replaceChildren(); const show = (...e) => { clear(); root.append(...e); };
+const btn = (t, txt, f, s = 'ui') => el('button.' + t, { type: 'button', onclick: () => { sfx[s](); f(); } }, ...[txt].flat());
+export const seg = (n, base) => el('div.seg', null, Array.from({ length: 10 }, (_, i) => el('i' + (i < Math.min(n, base ?? n) ? '.f' : i < n ? '.up' : base != null && i < base ? '.dn' : ''))));
+export const stats = (rows) => el('div.st', null, rows.flatMap(([l, n, b]) => [el('span', null, l), seg(n, b)]));
+const bar = f => el('div.bar', null, el('i', { style: `width:${Math.round(f * 100)}%` })), sw = k => el('div.sw', null, k.kit.map(c => el('i', { style: 'background:' + c })));
+export function home(A) {
+  const o = LADDER[A.next], champ = S.beaten >= LADDER.length;
+  show(el('div.scr.home', null, el('div.panel', null, el('h1', null, 'Third', el('br'), ' Shot'),
+    el('div.me', null, el('div', null, el('b.big.r.num', null, S.rating.toFixed(2)), el('span', null, tier(S.rating) + ' rating')), el('div', null, el('b.big.r.num', null, '#' + rank()), el('span', null, champ ? 'Top of the ladder' : 'on the ladder')), el('div.lv', null, el('b', null, 'Level ' + S.level), bar(S.xp / xpFor(S.level)), el('span.num', null, `${S.xp}/${xpFor(S.level)}`))),
+    el('div', { style: 'flex:1 1 0' }),
+    btn('cta', [el('b', null, champ ? `Rematch ${o.name}` : `Play ${o.name}`), el('span', null, `#${LADDER.length - A.next}, rated ${o.rating.toFixed(1)}. ${VENUES[o.venue].name}, first to ${target(A.next)}`)], () => A.play(A.next)),
+    el('div.menu', null, btn('', ['Ladder', el('span', null, `${S.beaten} of ${LADDER.length} beaten`)], A.ladder), btn('', ['Locker', el('span', null, `${paddle(S.paddle).name}`)], () => A.locker('paddle')), btn('', 'How to play', A.how), btn('', 'Settings', A.settings)))));
+}
+export function ladder(A, sel) {
+  const list = el('div.list'); let v = null; const you = LADDER.length - S.beaten; const youRow = () => el('div.row.you', null, el('span.rk.num', null, String(you + 1)), el('div', null, el('b', null, S.name), el('small', null, tier(S.rating))), el('div.rt.num', null, S.rating.toFixed(2)));
+  const names = { park: 'Riverside Park', club: 'Dune Club', roof: 'Skyline Rooftop', arena: 'Center Court', final: 'The Championship' };
+  if (S.beaten >= LADDER.length) list.append(youRow()); for (let i = LADDER.length - 1; i >= 0; i--) { const o = LADDER[i], done = i < S.beaten, lock = i > S.beaten; if (o.venue !== v) { v = o.venue; list.append(el('div.vn', null, names[v])); } const pos = LADDER.length - i + (done ? 1 : 0);
+    list.append(el('button.row' + (i === sel ? '.on' : '') + (lock ? '.lock' : ''), { type: 'button', onclick: () => { sfx.ui(); A.ladder(i); } }, el('span.rk.num', null, String(pos)), el('div', null, el('b', null, o.name), el('small', null, o.title)), el('div.rt.num', null, o.rating.toFixed(1), el('small', null, done ? 'Beaten' : lock ? '' : 'Next')))); if (i === S.beaten && S.beaten < LADDER.length) list.append(youRow()); }
+  const o = LADDER[sel], lock = sel > S.beaten, pd = paddle(o.paddle);
+  show(el('div.scr.two', null, el('div.panel', null, el('div.top', null, el('h2', null, 'Ladder'), btn('x', 'Back', A.home, 'back')), list),
+    el('div.card', null, el('h2', null, o.name), el('p', null, el('b', null, `${o.title}, ${o.rating.toFixed(1)}. `), o.tags.join(', ')), stats([['Power', o.power], ['Touch', o.touch], ['Speed', o.speed], ['Spin', o.spin]]), el('p.bio', null, o.bio + ` Plays a ${pd.name}.`),
+      el('button.cta', { type: 'button', disabled: lock, onclick: () => A.play(sel) }, el('b', null, lock ? 'Locked' : sel < S.beaten ? 'Rematch' : 'Play ' + o.name), el('span', null, lock ? `Beat ${LADDER[S.beaten].name} first` : `First to ${target(sel)}, win by two`)))));
+  const r = list.querySelector('.on'); if (r) list.scrollTop = r.offsetTop - list.offsetTop - list.clientHeight / 2 + 30;
+}
+export function locker(A, tab, sel) {
+  const body = el('div.grid'), tabs = [['paddle', 'Paddles'], ['kit', 'Outfits'], ['you', 'Player']]; let side = null;
+  if (tab === 'paddle') { sel ||= S.paddle; for (const p of PADDLES) body.append(el('button.it' + (p.id === sel ? '.on' : '') + (owned(p) ? '' : '.lock'), { type: 'button', onclick: () => { sfx.ui(); if (owned(p)) { S.paddle = p.id; save(); } A.locker('paddle', p.id); } }, paddleIcon(p, 208), p.name, el('small', null, p.id === S.paddle ? 'In your hand' : owned(p) ? '' : 'Level ' + p.lvl)));
+    const p = paddle(sel), c = paddle(S.paddle); side = el('div.card', null, el('h2', null, p.name), el('p', null, p.blurb), stats([['Power', p.power, c.power], ['Control', p.control, c.control], ['Spin', p.spin, c.spin], ['Green', p.sweet, c.sweet]]), el('p.bio', null, owned(p) ? 'Green is how wide the perfect zone is on your power meter.' : `Reach level ${p.lvl} to unlock it. You're level ${S.level}.`)); }
+  else if (tab === 'kit') { sel ||= S.kit; for (const k of KITS) body.append(el('button.it' + (k.id === sel ? '.on' : '') + (owned(k) ? '' : '.lock'), { type: 'button', onclick: () => { sfx.ui(); if (owned(k)) { S.kit = k.id; save(); } A.locker('kit', k.id); } }, sw(k), k.name, el('small', null, k.id === S.kit ? 'Wearing it' : owned(k) ? '' : 'Level ' + k.lvl))); }
+  else body.replaceWith, body.className = 'how', body.append(...you(A, () => A.locker('you')));
+  show(el('div.scr' + (side ? '.two' : '.solo'), null, el('div.panel', null, el('div.top', null, el('h2', null, 'Locker'), btn('x', 'Back', A.home, 'back')), el('div.tabs', null, tabs.map(([k, n]) => btn(k === tab ? 'on' : '', n, () => A.locker(k)))), body), side));
+}
+function you(A, re) {
+  const n = el('input.name', { id: 'pname', value: S.name === 'You' ? '' : S.name, placeholder: 'Your name', maxLength: 14, autocomplete: 'off', 'aria-label': 'Your name', oninput: () => { S.name = n.value.trim() || 'You'; save(); } });
+  return [n, el('div.av', null, AVATARS.map(a => btn(a.id === S.avatar ? 'on' : '', a.name, () => { S.avatar = a.id; save(); A.dress(); re(); }))), el('div', null, el('b', null, 'Hair'), el('div.hr', { style: 'margin-top:8px' }, HAIRS.map(h => el('button' + (h === S.hair ? '.on' : ''), { type: 'button', 'aria-label': h, style: 'background:' + HC[h], onclick: () => { sfx.ui(); S.hair = h; save(); A.dress(); re(); } }))))];
+}
+export function first(A) { show(el('div.scr.solo', null, el('div.panel', null, el('h1', { style: 'font-size:clamp(40px,5.4vw,76px)' }, 'Who\u2019s playing?'), el('div.how', { style: 'flex:0 1 auto' }, ...you(A, () => first(A))), el('div', { style: 'flex:1 1 0' }), btn('cta', [el('b', null, 'Step on court'), el('span', null, 'First up: Gary, #15, Riverside Park')], () => { S.seen = true; save(); A.play(0); })))); }
+const rules = () => [
+  ['Hold, then let go in the green', 'Hold a shot to fill the power meter and release inside the green band. You swing by yourself when the ball arrives. A quick tap plays a safe, ordinary version.'], ['Aim while you hold', 'Your movement controls steer the yellow ring on their side. Your feet handle themselves.'],
+  ['Dink', 'A soft ball into their kitchen. Best when you\u2019re both up at the net and the ball is low.'], ['Drop', 'The famous third shot. From the back, float one into their kitchen so you can walk up behind it. Pull all the way back to lob instead.'], ['Drive', 'Hard and flat. Great on a high ball, where it becomes a smash. On a low ball it sails long or finds the tape.'],
+  ['The kitchen', 'The strip by the net. You can\u2019t hit the ball out of the air while standing in it.'], ['Two bounces', 'The serve has to bounce, and so does the return. After that, volley away.'], ['Scoring', 'Only the server scores. First to 7, or 11 for the last player at each venue. Win by two.']];
+export function how(A) { show(el('div.scr.solo', null, el('div.panel', null, el('div.top', null, el('h2', null, 'How to play'), btn('x', 'Back', A.home, 'back')), el('div.how', null, ...(A.touch ? [] : [el('div', null, el('b', null, 'Keys'), el('p', null, 'Move and aim: WASD or arrows. J dink, K drop, L or Space drive. P pauses. A gamepad works too.')), el('hr')]), ...rules().map(([b, p]) => el('div', null, el('b', null, b), el('p', null, p))))))); }
+const opts = (A, re) => [['sound', 'Sound', 'On', 'Off'], ['coach', 'Coach highlights the right shot', 'On', 'Off'], ['assist', 'Automatic footwork', 'On', 'Off']].map(([k, t, a, b]) => el('button.opt' + (S[k] ? '.on' : ''), { type: 'button', onclick: () => { S[k] = !S[k]; if (k === 'sound') mute(!S.sound); A.opts?.(); save(); sfx.ui(); re(); } }, t, el('i', null, S[k] ? a : b)));
+export function settings(A) { const q = ['Smooth', 'Balanced', 'Best'][A.view.q]; show(el('div.scr.solo', null, el('div.panel', null, el('div.top', null, el('h2', null, 'Settings'), btn('x', 'Back', A.home, 'back')), ...opts(A, () => settings(A)), el('button.opt.on', { type: 'button', onclick: () => { sfx.ui(); A.view.lock = true; A.view.setQuality((A.view.q + 1) % 3); settings(A); } }, 'Graphics', el('i', null, q)), el('p', { style: 'margin:auto 0 0' }, `Record ${S.wins} won, ${S.losses} lost. Longest rally ${S.best}, fastest ball ${S.fast} mph, ${S.perfect} perfect shots.`)))); }
+export function pause(A) { const re = () => { p.remove(); pause(A); }; const p = el('div.pause', null, el('div', null, el('h2', null, 'Paused'), ...opts(A, re), btn('cta', el('b', null, 'Back to the match'), () => { p.remove(); A.resume(); }), btn('x', 'Forfeit', () => { p.remove(); A.quit(); }, 'back'))); root.append(p); return p; }
+export function vs(me, op, i) { const o = LADDER[i], a = el('div.h.a', { style: 'background:' + me.col }, me.pic, el('div.n.big', { style: `color:${me.ink};background:${me.col}` }, S.name, el('small', null, `${S.rating.toFixed(2)} with the ${paddle(S.paddle).name}`))), b = el('div.h.b', { style: 'background:' + op.col }, op.pic, el('div.n.big', { style: `color:${op.ink};background:${op.col}` }, o.name, el('small', null, `${o.rating.toFixed(2)}, ${o.title.toLowerCase()}`))); show(el('div.vs', null, a, b, el('div.t', null, `${VENUES[o.venue].name}, first to ${target(i)}`), el('div.mid.big', null, 'vs'))); }
+// ------------------------------------------------------------------ in-match hud
+export class Hud {
+  constructor(A, i) {
+    const o = LADDER[i]; this.A = A; const row = (n, r, c, k) => { const nm = el('div.nm', null, n, this['d' + k] = el('i')), p = this['p' + k] = el('div.p.num', null, '0'); return [el('div.c', { style: 'background:' + c }), nm, el('div.rt.num', null, r), p]; };
+    this.bug = el('div.bug', null, ...row(S.name, S.rating.toFixed(2), kit(S.kit).kit[0], 0), ...row(o.name, o.rating.toFixed(2), o.look.kit[0], 1), this.foot = el('div.f', null, `First to ${target(i)}`)); this.call = el('div.call', { hidden: true }); this.tk = el('div.tick'); this.hint = el('div.hint', { hidden: true });
+    this.mt = el('div.mt', { hidden: true }, this.f = el('div.f'), this.g = el('div.g'), this.o = el('div.o'), this.n = el('div.n')); this.b = {}; const mk = (t, k) => this.b[t] = el('button.shot.' + t, { type: 'button', 'data-shot': t, 'aria-label': t }, el('kbd', null, k), t[0].toUpperCase() + t.slice(1));
+    this.shots = el('div.shots', null, mk('dink', 'J'), mk('drop', 'K'), mk('drive', 'L')); this.stick = el('div.stick', null, this.kn = el('i')); if (!A.touch) this.stick.hidden = true; show(this.bug, el('button.pz', { type: 'button', 'aria-label': 'Pause', onclick: () => A.pause() }, el('i'), el('i')), this.tk, this.call, this.hint, this.mt, this.stick, this.shots);
+  }
+  score(m) { [0, 1].forEach(k => { const e = this['p' + k], t = String(m.score[k]); if (e.textContent !== t) { e.textContent = t; e.classList.remove('k'); void e.offsetWidth; e.classList.add('k'); } this['d' + k].className = m.server === k ? 's' : ''; }); const lead = m.score.findIndex((s, k) => s + 1 >= m.to && s + 1 - m.score[1 - k] >= 2 && m.server === k); this.foot.textContent = lead >= 0 ? 'Match point' : `First to ${m.to}`; }
+  say(b, s, y, d = 1.7) { this.call.className = 'call' + (y ? ' y' : ''); this.call.replaceChildren(el('b', null, b), ...(s ? [el('span', null, s)] : [])); this.call.hidden = false; clearTimeout(this.ct); this.ct = setTimeout(() => this.call.hidden = true, d * 1000); }
+  tick(t) { this.tk.textContent = t; this.tk.classList.remove('go'); void this.tk.offsetWidth; this.tk.classList.add('go'); }
+  tip(t) { if (this.ht === t) return; this.ht = t; this.hint.hidden = !t; if (t) this.hint.textContent = t; }
+  zone(p, type) { const w = sweetW(p, type) * 100; this.g.style.cssText = `bottom:${SWEET * 100 - w}%;height:${w * 2}%`; this.o.style.height = 100 - SWEET * 100 - w + '%'; }
+  meter(on, x, y, p, hit) { this.mt.hidden = !on; if (on) { this.mt.style.transform = `translate(${x | 0}px,${y | 0}px)`; this.f.style.transform = `scaleY(${p})`; this.n.style.bottom = p * 100 + '%'; this.mt.classList.toggle('hit', hit); } }
+  light(tip, on) { for (const t in this.b) { const c = this.b[t].classList; c.toggle('tip', t === tip && t !== on); c.toggle('on', t === on); } }
+}
+export function results(A, r, sc, st, i) {
+  const o = r.o, up = r.r1 - r.r0, next = LADDER[S.beaten]; const title = r.win ? (r.first && i === 14 ? 'Top of the ladder' : r.first ? 'Up you go' : 'Still got it') : 'Not today';
+  show(el('div.res', null, el('div.in', null, r.news.length ? el('div.new', null, r.news.map(n => el('div', null, n.k === 'paddle' ? paddleIcon(n.p, 124) : sw(n.p), el('span', null, n.p.name, el('small', null, n.k === 'paddle' ? 'New paddle' : 'New outfit'))))) : null,
+    el('div', null, el('h1', null, title), el('div.sc', null, `${r.win ? 'Beat' : 'Lost to'} ${o.name} ${sc[0]}\u2013${sc[1]}` + (r.k1 < r.k0 ? `. You're #${r.k1} now.` : '.'))),
+    el('div', null, el('div.rr.num', null, r.r1.toFixed(2), el('small', null, (up >= 0 ? '+' : '\u2212') + Math.abs(up).toFixed(2))), el('div.me', { style: 'margin:8px 0' }, el('div.lv', null, el('b', null, 'Level ' + S.level), bar(S.xp / xpFor(S.level)), el('span.num', null, `+${r.gain} XP`))), el('dl', null, ...[['Perfect shots', `${st.perfect} of ${st.shots}`], ['Winners', st.winners], ['Longest rally', st.best], ['Fastest ball', Math.round(st.fast) + ' mph']].flatMap(([a, b]) => [el('dt', null, a), el('dd.num', null, String(b))]))),
+    el('div.act', null, r.win && next ? btn('cta', [el('b', null, `Next: ${next.name}`), el('span', null, `${next.title}, rated ${next.rating.toFixed(1)}`)], () => A.play(S.beaten)) : btn('cta', [el('b', null, r.win ? 'Run it back' : 'Rematch'), el('span', null, `${o.name}, first to ${target(i)}`)], () => A.play(i)), r.news.length ? btn('x', 'Open the locker', () => A.locker(r.news[0].k)) : null, btn('x', 'Clubhouse', A.home, 'back')))));
+}

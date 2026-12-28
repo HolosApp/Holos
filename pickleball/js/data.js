@@ -1,0 +1,37 @@
+/* roster, kits, progression rules */
+const P = (id, name, title, rating, tags, s, look, venue, bio) => ({ id, name, title, rating, tags, ...s, look, venue, bio });
+/* s: power, touch, speed, spin (1-10 bars); mix: how they like to play {drive,dink,drop,lob,rush}; paddle */
+export const LADDER = [
+  P('gary', 'Gary', 'The regular', 2.6, ['Steady', 'Slow feet'], { power: 3, touch: 3, speed: 2, spin: 1, mix: { drive: .55, dink: .4, drop: .3, lob: .10, rush: .35 }, paddle: 'starter' }, { kit: ['#e2a13a', '#ffffff', '#2a2a2a'], design: 'hoops', shorts: '#8c7b5a', hat: '#7d2027', hair: 'grey' }, 'park', 'Here every morning since 6. Has opinions about the paddle queue.'),
+  P('linda', 'Linda', 'The lobber', 2.9, ['Patient', 'Sneaky'], { power: 2, touch: 5, speed: 2, spin: 2, mix: { drive: .2, dink: .6, drop: .5, lob: .42, rush: .5 }, paddle: 'softy' }, { kit: ['#7a5cc4', '#f3eefc', '#ffffff'], design: 'fade', shorts: '#2c2740', hat: '#ffffff', hair: 'grey' }, 'park', 'Will lob you, apologise, then lob you again.'),
+  P('trevor', 'Trevor', 'The ex-tennis guy', 3.2, ['Big swing', 'Impatient'], { power: 6, touch: 2, speed: 4, spin: 4, mix: { drive: .85, dink: .2, drop: .15, lob: .05, rush: .3 }, paddle: 'banger' }, { kit: ['#ffffff', '#1f7a4d', '#1f7a4d'], design: 'chev', shorts: '#ffffff', hat: '#1f7a4d', hair: 'brown' }, 'park', 'Played D2 tennis. Has already told you.'),
+  P('mei', 'Mei', 'The wall', 3.5, ['Consistent', 'Quick hands'], { power: 3, touch: 6, speed: 5, spin: 3, mix: { drive: .3, dink: .8, drop: .6, lob: .10, rush: .8 }, paddle: 'softy' }, { kit: ['#0fa3a3', '#ffffff', '#ffe14d'], design: 'side', shorts: '#ffffff', hair: 'black' }, 'club', 'Has not missed a dink since spring.'),
+  P('tyler', 'Tyler', 'The banger', 3.7, ['Power', 'Aggressive'], { power: 8, touch: 3, speed: 5, spin: 4, mix: { drive: .92, dink: .2, drop: .15, lob: .02, rush: .4 }, paddle: 'banger' }, { kit: ['#17191e', '#ff5a1f', '#ff5a1f'], design: 'sash', shorts: '#17191e', hat: '#17191e', hair: 'dark' }, 'club', 'One plan. It is a fast plan.'),
+  P('priya', 'Priya', 'The shot maker', 3.9, ['Angles', 'Spin'], { power: 5, touch: 6, speed: 5, spin: 7, mix: { drive: .5, dink: .65, drop: .6, lob: .12, rush: .7 }, paddle: 'spinner' }, { kit: ['#d81e5b', '#ffd6e2', '#ffffff'], design: 'yoke', shorts: '#22101a', hair: 'black' }, 'club', 'Finds the sideline the way other people find parking.'),
+  P('andre', 'Andre', 'The old head', 4.2, ['Smart', 'Resets'], { power: 5, touch: 8, speed: 4, spin: 5, mix: { drive: .3, dink: .85, drop: .85, lob: .18, rush: .9 }, paddle: 'reset' }, { kit: ['#1c3f94', '#f2c230', '#f2c230'], design: 'hoops', shorts: '#1c3f94', hat: '#f2c230', hair: 'black' }, 'roof', 'Never looks rushed. You will be.'),
+  P('tessa', 'Tessa', 'The dinker', 4.4, ['Tactical', 'Consistent'], { power: 4, touch: 9, speed: 6, spin: 6, mix: { drive: .25, dink: .95, drop: .9, lob: .08, rush: .95 }, paddle: 'reset' }, { kit: ['#15171c', '#c9f227', '#ffffff'], design: 'sash', shorts: '#15171c', hat: '#ffffff', hair: 'dark', wrist: '#c9f227' }, 'roof', 'She can do this all day. She has done this all day.'),
+  P('marco', 'Marco', 'The showman', 4.6, ['Flashy', 'Smashes'], { power: 8, touch: 6, speed: 7, spin: 6, mix: { drive: .7, dink: .5, drop: .5, lob: .10, rush: .8 }, paddle: 'thermo' }, { kit: ['#f4f4f2', '#ff2d55', '#17191e'], design: 'fade', shorts: '#ff2d55', hair: 'dark' }, 'roof', 'Plays better with people watching. People are watching.'),
+  P('kenji', 'Kenji', 'The technician', 4.8, ['Precise', 'Heavy spin'], { power: 6, touch: 8, speed: 7, spin: 9, mix: { drive: .5, dink: .75, drop: .8, lob: .08, rush: .85 }, paddle: 'spinner' }, { kit: ['#e9edf2', '#0d2a52', '#e0342b'], design: 'yoke', shorts: '#0d2a52', hat: '#0d2a52', hair: 'black' }, 'roof', 'Records every session. Reviews every session.'),
+  P('ingrid', 'Ingrid', 'The reach', 5.1, ['Long levers', 'Net presence'], { power: 8, touch: 7, speed: 7, spin: 6, mix: { drive: .65, dink: .65, drop: .7, lob: .06, rush: .95 }, paddle: 'thermo' }, { kit: ['#8fd3ff', '#ffffff', '#0f2f57'], design: 'chev', shorts: '#0f2f57', hat: '#ffffff', hair: 'blond' }, 'arena', 'There is no passing lane. She checked.'),
+  P('simone', 'Simone', 'The athlete', 5.4, ['Explosive', 'Relentless'], { power: 9, touch: 7, speed: 9, spin: 7, mix: { drive: .75, dink: .6, drop: .6, lob: .05, rush: .9 }, paddle: 'tour' }, { kit: ['#ff6a3d', '#ffffff', '#30104a'], design: 'chev', shorts: '#30104a', hat: '#ffffff', hair: 'black' }, 'arena', 'Gets to everything. Hits everything harder than it arrived.'),
+  P('dex', 'Dex', 'The hammer', 5.7, ['Max power', 'Overheads'], { power: 10, touch: 7, speed: 8, spin: 8, mix: { drive: .88, dink: .5, drop: .5, lob: .03, rush: .85 }, paddle: 'thermo' }, { kit: ['#101114', '#e0342b', '#ffffff'], design: 'side', shorts: '#e0342b', hat: '#e0342b', hair: 'black', wrist: '#e0342b' }, 'arena', 'The crowd winces before the ball lands.'),
+  P('yuna', 'Yuna', 'The prodigy', 6.1, ['No weakness', 'Fast hands'], { power: 8, touch: 10, speed: 9, spin: 9, mix: { drive: .6, dink: .85, drop: .9, lob: .08, rush: .97 }, paddle: 'tour' }, { kit: ['#ffffff', '#5b1fd1', '#ffd23f'], design: 'side', shorts: '#5b1fd1', hat: '#5b1fd1', hair: 'black' }, 'final', 'World number two. Started eighteen months ago.'),
+  P('walt', 'Walt', 'The legend', 6.5, ['74 years old', 'Undefeated'], { power: 7, touch: 10, speed: 9, spin: 10, mix: { drive: .5, dink: .95, drop: 1, lob: .22, rush: .97 }, paddle: 'legend' }, { kit: ['#f3ecd9', '#8c1c24', '#8c1c24'], design: 'hoops', shorts: '#e9e2cf', hat: '#8c1c24', hair: 'white' }, 'final', 'Knee brace. Loaner visor. Nobody has taken a game off him.'),
+];
+export const AVATARS = [{ id: 'p1', name: 'Cole' }, { id: 'p2', name: 'Harper' }, { id: 'p3', name: 'Malik' }, { id: 'p4', name: 'Jin' }];
+export const HAIRS = ['brown', 'black', 'blond', 'auburn', 'dark', 'grey'];
+export const KITS = [
+  { id: 'rec', name: 'Rec red', lvl: 1, kit: ['#d8332c', '#ffffff', '#15171c'], design: 'yoke', shorts: '#15171c', hat: '#ffffff' },
+  { id: 'court', name: 'Court blue', lvl: 1, kit: ['#1f55d8', '#ffffff', '#ffd23f'], design: 'side', shorts: '#12172a', hat: '#ffffff' },
+  { id: 'mint', name: 'Early bird', lvl: 3, kit: ['#bdf0d6', '#ffffff', '#0e6b5e'], design: 'hoops', shorts: '#0e6b5e', hat: '#0e6b5e' },
+  { id: 'sun', name: 'Sundown', lvl: 5, kit: ['#ff7a3d', '#5b2a86', '#ffd23f'], design: 'fade', shorts: '#2a1440', hat: '#ffd23f' },
+  { id: 'chev', name: 'Old school', lvl: 7, kit: ['#f3ecd9', '#17457a', '#c8352b'], design: 'chev', shorts: '#17457a', hat: '#f3ecd9' },
+  { id: 'optic', name: 'Optic', lvl: 10, kit: ['#15171c', '#d8ff2e', '#d8ff2e'], design: 'sash', shorts: '#15171c', hat: '#d8ff2e', wrist: '#d8ff2e' },
+  { id: 'ice', name: 'Center court', lvl: 14, kit: ['#ffffff', '#7fd0ff', '#0b2a78'], design: 'yoke', shorts: '#0b2a78', hat: '#0b2a78' },
+  { id: 'gold', name: 'Champion', lvl: 18, kit: ['#0d0d10', '#d9b24a', '#d9b24a'], design: 'chev', shorts: '#0d0d10', hat: '#d9b24a', wrist: '#d9b24a' },
+];
+export const kit = id => KITS.find(k => k.id === id) || KITS[0];
+export const TIERS = [[0, 'Rec'], [3.0, 'Bronze'], [3.5, 'Silver'], [4.0, 'Gold'], [4.75, 'Platinum'], [5.5, 'Pro'], [6.25, 'Legend']];
+export const tier = r => TIERS.filter(t => r >= t[0]).pop()[1];
+export const xpFor = l => 90 + l * 45;
+export const target = i => i === 14 || LADDER[i + 1]?.venue !== LADDER[i].venue ? 11 : 7; // last opponent at each venue plays to 11
